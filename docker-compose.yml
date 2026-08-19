@@ -1,0 +1,19 @@
+services:
+  comfyui:
+    build: .
+    image: comfyui-ipadapter-ecommerce:latest
+    container_name: comfyui-ipadapter
+    # NVIDIA GPU 透传（需安装 nvidia-container-toolkit）
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    ports:
+      - "8188:8188"
+    volumes:
+      # 宿主机模型目录，需先运行: python3 scripts/download_models.py --comfyui-dir ./models
+      - ./models:/app/ComfyUI/models
+    restart: unless-stopped

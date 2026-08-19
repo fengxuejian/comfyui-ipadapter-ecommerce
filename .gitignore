@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ComfyUI 安装产物
+ComfyUI/
+comfyui/
+*.safetensors
+*.bin
+*.ckpt
+
+# 模型文件（体积大，不入库）
+models/checkpoints/*
+models/ipadapter/*
+models/clip_vision/*
+!models/**/README.md
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 日志与临时文件
+*.log
+output/
+temp/
