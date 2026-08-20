@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 电商换图 · 一键生成同款商品主图</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="page">
+    <div class="workspace">
+      <!-- 列 1：上传参考图 -->
+      <div class="col">
+        <div class="col-header">
+          <span class="col-title">1. 上传参考</span>
+          <span class="col-sub">主图 / 详情图</span>
+          <span class="col-arrow">→</span>
+        </div>
+        <div class="col-body">
+          <div class="upload-zone" id="refBox">
+            <input type="file" id="refInput" accept="image/*" hidden>
+            <div class="zone-placeholder" id="refPlaceholder">
+              <svg class="zone-icon" viewBox="0 0 64 64" fill="none">
+                <path d="M48 20h-4.08C42.64 12.72 36.32 7.68 28.8 7.68c-8.48 0-15.36 6.88-15.36 15.36 0 .4.04.8.08 1.2C7.52 25.92 4 31.2 4 37.68 4 45.6 10.4 52 18.32 52H48c7.04 0 12.8-5.76 12.8-12.8S55.04 20 48 20z" fill="#5B8FF9"/>
+                <path d="M32 20v20M24 28l8-8 8 8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </svg>
+              <p class="zone-text">支持拖拽 / 粘贴 / 点击上传</p>
+              <button class="paste-btn" data-paste="ref">粘贴图片</button>
+            </div>
+            <img class="zone-preview" id="refPreview" alt="参考图预览" hidden>
+            <button class="remove-btn" id="refRemove" hidden>×</button>
+          </div>
+          <div class="advanced-toggle" id="advToggle">
+            <span>进阶设置，可跳过</span>
+            <span class="adv-arrow" id="advArrow">▾</span>
+          </div>
+          <div class="advanced-panel" id="advPanel" hidden>
+            <label>
+              <span>商品比例（商品在画面中的大小）</span>
+              <div class="scale-group" id="scaleGroup">
+                <button type="button" class="scale-btn" data-scale="auto">自适应</button>
+                <button type="button" class="scale-btn" data-scale="full">全景</button>
+                <button type="button" class="scale-btn active" data-scale="medium">适中</button>
+                <button type="button" class="scale-btn" data-scale="closeup">特写</button>
+              </div>
+              <input type="hidden" id="productScale" value="medium">
+            </label>
+            <label>
+              <span>补充提示词（可选）</span>
+              <textarea id="prompt" rows="3" placeholder="例如：产品居中、光影自然、保留参考图背景风格"></textarea>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 列 2：上传产品图 + 生成按钮 -->
+      <div class="col">
+        <div class="col-header">
+          <span class="col-title">2. 上传产品</span>
+          <span class="col-sub">白底图片</span>
+          <span class="col-arrow">→</span>
+        </div>
+        <div class="col-body">
+          <div class="upload-zone" id="productBox">
+            <input type="file" id="productInput" accept="image/*" hidden>
+            <div class="zone-placeholder" id="productPlaceholder">
+              <svg class="zone-icon" viewBox="0 0 64 64" fill="none">
+                <path d="M48 20h-4.08C42.64 12.72 36.32 7.68 28.8 7.68c-8.48 0-15.36 6.88-15.36 15.36 0 .4.04.8.08 1.2C7.52 25.92 4 31.2 4 37.68 4 45.6 10.4 52 18.32 52H48c7.04 0 12.8-5.76 12.8-12.8S55.04 20 48 20z" fill="#5B8FF9"/>
+                <path d="M32 20v20M24 28l8-8 8 8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </svg>
+              <p class="zone-text">支持拖拽 / 粘贴 / 点击上传</p>
+              <button class="paste-btn" data-paste="product">粘贴图片</button>
+            </div>
+            <img class="zone-preview" id="productPreview" alt="商品图预览" hidden>
+            <button class="remove-btn" id="productRemove" hidden>×</button>
+          </div>
+          <button class="generate-btn" id="generateBtn" disabled>
+            <span class="gen-icon">▶</span>
+            <span>立即生成</span>
+            <span class="gen-cost" id="genCost">免费</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 列 3：生成结果 -->
+      <div class="col">
+        <div class="col-header">
+          <span class="col-title">3. 生成结果</span>
+          <span class="col-check">✓</span>
+        </div>
+        <div class="col-body">
+          <div class="result-zone" id="resultZone">
+            <!-- 等待生成占位 -->
+            <div class="result-wait" id="resultWait">
+              <svg class="result-wait-icon" viewBox="0 0 64 64" fill="none">
+                <rect x="8" y="12" width="48" height="40" rx="4" stroke="#C7D2FE" stroke-width="3" fill="none"/>
+                <circle cx="22" cy="26" r="4" stroke="#C7D2FE" stroke-width="3" fill="none"/>
+                <path d="M8 44l12-12 8 8 8-8 20 20" stroke="#C7D2FE" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <p class="result-wait-text">等待生成</p>
+              <p class="result-wait-hint">完成左侧上传后点击"立即生成"</p>
+            </div>
+
+            <!-- 生成中 -->
+            <div class="result-loading" id="resultLoading" hidden>
+              <div class="loading-spinner"></div>
+              <p class="loading-text" id="statusText">正在提交任务...</p>
+            </div>
+
+            <!-- 生成成功 -->
+            <div class="result-success" id="resultSuccess" hidden>
+              <img id="resultImg" alt="生成结果">
+              <div class="result-actions">
+                <button id="downloadBtn" class="action-btn">下载图片</button>
+                <button id="againBtn" class="action-btn">再生成一张</button>
+              </div>
+            </div>
+
+            <!-- 错误 -->
+            <div class="result-error" id="resultError" hidden></div>
+
+            <!-- 支付 -->
+            <div class="result-pay" id="resultPay" hidden>
+              <p>本次生成需要付费（<span id="payAmount"></span> 元），支付功能开发中。</p>
+              <button id="payVerifyBtn" class="action-btn primary">模拟确认支付</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span>AI 电商换图 · 商品替换 · 光影融合</span>
+    </footer>
+  </main>
+  <script src="/js/app.js"></script>
+</body>
+</html>
