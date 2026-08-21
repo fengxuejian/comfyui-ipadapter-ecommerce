@@ -17,10 +17,12 @@ class Settings:
 
         # AI Agent 增强（光照匹配 + 商品比例推荐 + 质量校验反思循环）
         self.vision_model = os.getenv("VISION_MODEL", "qwen-vl-max")
+        self.use_pure_prompt_mode = os.getenv("USE_PURE_PROMPT_MODE", "true").lower() == "true"  # 纯prompt驱动（不使用bbox_list）
         self.enable_lighting_agent = os.getenv("ENABLE_LIGHTING_AGENT", "true").lower() == "true"
         self.enable_bbox_agent = os.getenv("ENABLE_BBOX_AGENT", "true").lower() == "true"
         self.enable_scale_agent = os.getenv("ENABLE_SCALE_AGENT", "true").lower() == "true"
         self.enable_validation_agent = os.getenv("ENABLE_VALIDATION_AGENT", "true").lower() == "true"
+        self.enable_context_agent = os.getenv("ENABLE_CONTEXT_AGENT", "true").lower() == "true"  # 上下文锚定（独立调用）
         self.agent_max_retries = int(os.getenv("AGENT_MAX_RETRIES", "1"))  # 反思循环最大重试次数（0=不重试）
 
         # 业务参数
